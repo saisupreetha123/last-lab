@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Notes App</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+    h1 { text-align: center; }
+    .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+    input, textarea { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; }
+    .add-btn { background: #28a745; color: white; }
+    .update-btn { background: #007bff; color: white; margin-right: 5px; }
+    .delete-btn { background: #dc3545; color: white; }
+    ul { list-style: none; padding: 0; }
+    li { background: #fff; margin: 10px 0; padding: 15px; border-radius: 8px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+    .actions { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Student Notes App</h1>
+  <div class="container">
+
+    <input type="text" id="title" placeholder="Note Title" />
+    <textarea id="content" rows="4" placeholder="Write your note here..."></textarea>
+    <button class="add-btn" onclick="addNote()">Add Note</button>
+
+    <h2>Saved Notes</h2>
+    <ul id="notesList"></ul>
+  </div>
+
+<script>
+  let notes = JSON.parse(localStorage.getItem('notes')) || [];
+  let editIndex = null;
+
+  function renderNotes() {
+    const list = document.getElementById('notesList');
+    list.innerHTML = '';
+
+    notes.forEach((note, index) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <strong>${note.title}</strong><br>
+        <p>${note.content}</p>
+        <div class="actions">
+          <button class="update-btn" onclick="startUpdate(${index})">Update</button>
+          <button class="delete-btn" onclick="deleteNote(${index})">Delete</button>
+        </div>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function addNote() {
+    const title = document.getElementById('title').value;
+    const content = document.getElementById('content').value;
+
+    if (!title || !content) return alert('Please fill out both fields');
+
+    if (editIndex !== null) {
+      notes[editIndex] = { title, content };
+      editIndex = null;
+    } else {
+      notes.push({ title, content });
+    }
+
+    localStorage.setItem('notes', JSON.stringify(notes));
+    renderNotes();
+
+    document.getElementById('title').value = '';
+    document.getElementById('content').value = '';
+  }
+
+  function startUpdate(index) {
+    document.getElementById('title').value = notes[index].title;
+    document.getElementById('content').value = notes[index].content;
+    editIndex = index;
+  }
+
+  function deleteNote(index) {
+    notes.splice(index, 1);
+    localStorage.setItem('notes', JSON.stringify(notes));
+    renderNotes();
+  }
+
+  renderNotes();
+</script>
+
+</body>
+</html>
